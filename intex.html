@@ -1,0 +1,1722 @@
+<!doctype html>
+<html lang="tr">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Merve &amp; Samed</title>
+  <script src="/_sdk/element_sdk.js"></script>
+  <style>
+    body {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: 'Poppins', 'Segoe UI', sans-serif;
+      touch-action: none;
+      -webkit-user-select: none;
+      user-select: none;
+    }
+
+    html, body {
+      height: 100%;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .game-wrapper {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+      overflow: hidden;
+    }
+
+    /* Animasyonlu Arka Plan Efektleri */
+    .bg-shapes {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      z-index: 1;
+    }
+
+    .shape {
+      position: absolute;
+      border-radius: 50%;
+      opacity: 0.1;
+      animation: floatShape 20s infinite ease-in-out;
+    }
+
+    .shape:nth-child(1) {
+      width: 300px;
+      height: 300px;
+      background: #fff;
+      top: -100px;
+      left: 10%;
+      animation-delay: 0s;
+    }
+
+    .shape:nth-child(2) {
+      width: 200px;
+      height: 200px;
+      background: #ff6ec7;
+      top: 50%;
+      right: 10%;
+      animation-delay: 5s;
+    }
+
+    .shape:nth-child(3) {
+      width: 250px;
+      height: 250px;
+      background: #fff;
+      bottom: -50px;
+      left: 30%;
+      animation-delay: 10s;
+    }
+
+    @keyframes floatShape {
+      0%, 100% {
+        transform: translateY(0) scale(1);
+      }
+      50% {
+        transform: translateY(-50px) scale(1.1);
+      }
+    }
+
+    /* Başlangıç Ekranı */
+    .start-overlay {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.7);
+      backdrop-filter: blur(15px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      animation: fadeIn 0.5s ease;
+    }
+
+    .start-overlay.hidden {
+      animation: fadeOut 0.5s ease forwards;
+      pointer-events: none;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+      }
+      to {
+        opacity: 1;
+      }
+    }
+
+    @keyframes fadeOut {
+      from {
+        opacity: 1;
+      }
+      to {
+        opacity: 0;
+      }
+    }
+
+    .start-box {
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.95), rgba(255, 240, 250, 0.95));
+      padding: 60px 50px;
+      border-radius: 30px;
+      text-align: center;
+      box-shadow: 0 30px 80px rgba(0, 0, 0, 0.4);
+      max-width: 550px;
+      margin: 20px;
+      border: 4px solid rgba(255, 255, 255, 0.5);
+      animation: scaleIn 0.6s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+    }
+
+    @keyframes scaleIn {
+      from {
+        transform: scale(0.8);
+        opacity: 0;
+      }
+      to {
+        transform: scale(1);
+        opacity: 1;
+      }
+    }
+
+    .start-title {
+      font-size: 64px;
+      font-weight: 900;
+      background: linear-gradient(135deg, #ff6ec7, #a855f7, #ff6ec7);
+      background-size: 200% 200%;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 20px;
+      animation: gradientFlow 3s ease infinite;
+      line-height: 1.2;
+    }
+
+    @keyframes gradientFlow {
+      0%, 100% {
+        background-position: 0% 50%;
+      }
+      50% {
+        background-position: 100% 50%;
+      }
+    }
+
+    .start-subtitle {
+      font-size: 22px;
+      color: #6b21a8;
+      margin-bottom: 35px;
+      font-weight: 600;
+      line-height: 1.6;
+    }
+
+    .start-btn {
+      background: linear-gradient(135deg, #ff6ec7, #a855f7);
+      color: white;
+      border: none;
+      padding: 20px 50px;
+      font-size: 26px;
+      font-weight: 800;
+      border-radius: 50px;
+      cursor: pointer;
+      box-shadow: 0 15px 40px rgba(168, 85, 247, 0.5);
+      transition: all 0.3s ease;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .start-btn:hover {
+      transform: translateY(-5px) scale(1.05);
+      box-shadow: 0 20px 50px rgba(168, 85, 247, 0.7);
+    }
+
+    .start-btn:active {
+      transform: translateY(-2px) scale(1.02);
+    }
+
+    .start-controls {
+      margin-top: 35px;
+      font-size: 16px;
+      color: #6b21a8;
+      line-height: 2;
+      font-weight: 500;
+    }
+
+    .start-controls strong {
+      color: #a855f7;
+      font-weight: 700;
+    }
+
+    /* Oyun Alanı */
+    .game-content {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      z-index: 2;
+    }
+
+    /* Header */
+    .game-header {
+      position: absolute;
+      top: 30px;
+      left: 50%;
+      transform: translateX(-50%);
+      text-align: center;
+      z-index: 10;
+      max-width: 60%;
+    }
+
+    .game-title {
+      font-size: 52px;
+      font-weight: 900;
+      color: white;
+      text-shadow: 0 5px 20px rgba(0, 0, 0, 0.3);
+      margin: 0;
+      animation: titleBounce 2s ease-in-out infinite;
+    }
+
+    @keyframes titleBounce {
+      0%, 100% {
+        transform: translateY(0);
+      }
+      50% {
+        transform: translateY(-8px);
+      }
+    }
+
+    /* Skor */
+    .score-container {
+      position: absolute;
+      top: 30px;
+      right: 30px;
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+      z-index: 10;
+      max-width: 35%;
+    }
+
+    .score-display {
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.6), rgba(255, 240, 250, 0.6));
+      padding: 15px 30px;
+      border-radius: 25px;
+      font-size: 28px;
+      font-weight: 900;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+      border: 3px solid rgba(255, 255, 255, 0.5);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .score-display.player1-score {
+      color: #ff6ec7;
+      border-color: #ff6ec7;
+    }
+
+    .score-display.player2-score {
+      color: #6366f1;
+      border-color: #6366f1;
+    }
+
+    .score-display.animate {
+      animation: scoreBump 0.4s ease;
+    }
+
+    @keyframes scoreBump {
+      0%, 100% {
+        transform: scale(1);
+      }
+      50% {
+        transform: scale(1.15);
+      }
+    }
+
+    .timer-display {
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.6), rgba(255, 240, 250, 0.6));
+      padding: 15px 30px;
+      border-radius: 25px;
+      font-size: 32px;
+      font-weight: 900;
+      color: #a855f7;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+      border: 3px solid rgba(255, 255, 255, 0.5);
+      text-align: center;
+    }
+
+    .timer-display.warning {
+      color: #ef4444;
+      border-color: #ef4444;
+      animation: timerPulse 1s ease infinite;
+    }
+
+    @keyframes timerPulse {
+      0%, 100% {
+        transform: scale(1);
+      }
+      50% {
+        transform: scale(1.1);
+      }
+    }
+
+    /* Mobil Kontroller */
+    .mobile-controls {
+      position: absolute;
+      bottom: 20px;
+      left: 0;
+      right: 0;
+      display: flex;
+      justify-content: space-between;
+      padding: 0 20px;
+      z-index: 20;
+      pointer-events: none;
+    }
+
+    .player-controls {
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+      pointer-events: all;
+    }
+
+    .control-row {
+      display: flex;
+      gap: 15px;
+      justify-content: center;
+    }
+
+    .control-btn {
+      width: 70px;
+      height: 70px;
+      border-radius: 50%;
+      border: 4px solid rgba(255, 255, 255, 0.6);
+      color: white;
+      font-size: 28px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+      transition: all 0.2s ease;
+      user-select: none;
+    }
+
+    .control-btn:active {
+      transform: scale(0.9);
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.4);
+    }
+
+    .player1-controls .control-btn {
+      background: linear-gradient(135deg, rgba(255, 110, 199, 0.6), rgba(255, 158, 205, 0.6));
+    }
+
+    .player2-controls .control-btn {
+      background: linear-gradient(135deg, rgba(99, 102, 241, 0.6), rgba(129, 140, 248, 0.6));
+    }
+
+    /* Zemin */
+    .ground {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 150px;
+      background: linear-gradient(180deg, rgba(102, 126, 234, 0.6), rgba(118, 75, 162, 0.8));
+      border-top: 5px solid rgba(255, 255, 255, 0.3);
+      box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.2);
+      z-index: 3;
+    }
+
+    .ground::before {
+      content: '';
+      position: absolute;
+      top: -30px;
+      left: 0;
+      width: 100%;
+      height: 30px;
+      background: linear-gradient(90deg, 
+        transparent 0%, 
+        rgba(255, 255, 255, 0.1) 25%, 
+        transparent 50%, 
+        rgba(255, 255, 255, 0.1) 75%, 
+        transparent 100%);
+    }
+
+    /* Karakter - SVG İllüstrasyon Kullanarak */
+    .player {
+      position: absolute;
+      bottom: 150px;
+      width: 80px;
+      height: 100px;
+      z-index: 5;
+      transition: left 0.05s linear;
+      filter: drop-shadow(0 10px 25px rgba(0, 0, 0, 0.4));
+    }
+
+    .player-avatar {
+      width: 100%;
+      height: 100%;
+      position: relative;
+    }
+
+    /* Hareket Animasyonları */
+    .player.moving .player-avatar {
+      animation: bobWalk 0.4s ease-in-out infinite;
+    }
+
+    @keyframes bobWalk {
+      0%, 100% {
+        transform: translateY(0) rotate(-2deg);
+      }
+      50% {
+        transform: translateY(-8px) rotate(2deg);
+      }
+    }
+
+    /* Z  plama */
+    .player.jumping .player-avatar {
+      animation: spinJump 0.6s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+    }
+
+    @keyframes spinJump {
+      0%, 100% {
+        transform: rotate(0deg) scale(1);
+      }
+      25% {
+        transform: rotate(90deg) scale(1.1);
+      }
+      50% {
+        transform: rotate(180deg) scale(1.15);
+      }
+      75% {
+        transform: rotate(270deg) scale(1.1);
+      }
+    }
+
+    .player-name {
+      position: absolute;
+      bottom: -35px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.98), rgba(255, 240, 250, 0.98));
+      padding: 8px 18px;
+      border-radius: 18px;
+      font-size: 17px;
+      font-weight: 800;
+      color: #a855f7;
+      white-space: nowrap;
+      border: 3px solid rgba(255, 255, 255, 0.6);
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+    }
+
+    /* Kalpler */
+    .heart-item {
+      position: absolute;
+      font-size: 50px;
+      z-index: 4;
+      animation: heartDrop 5s linear forwards;
+      filter: drop-shadow(0 8px 20px rgba(255, 110, 199, 0.6));
+      pointer-events: none;
+    }
+
+    @keyframes heartDrop {
+      0% {
+        transform: translateY(-100px) rotate(0deg) scale(0.5);
+        opacity: 0;
+      }
+      10% {
+        opacity: 1;
+      }
+      100% {
+        transform: translateY(calc(100vh)) rotate(360deg) scale(1);
+        opacity: 1;
+      }
+    }
+
+    .heart-item.collected {
+      animation: heartCollected 0.6s ease-out forwards;
+    }
+
+    @keyframes heartCollected {
+      0% {
+        transform: scale(1) rotate(0deg);
+        opacity: 1;
+      }
+      50% {
+        transform: scale(2) rotate(180deg);
+        opacity: 1;
+      }
+      100% {
+        transform: scale(0) rotate(360deg);
+        opacity: 0;
+      }
+    }
+
+    /* Partiküller */
+    .particle {
+      position: absolute;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 50;
+      animation: particleBurst 1s ease-out forwards;
+    }
+
+    @keyframes particleBurst {
+      0% {
+        transform: translate(0, 0) scale(1);
+        opacity: 1;
+      }
+      100% {
+        transform: translate(var(--tx), var(--ty)) scale(0);
+        opacity: 0;
+      }
+    }
+
+    /* Puan Pop-up */
+    .score-popup {
+      position: absolute;
+      font-size: 40px;
+      font-weight: 900;
+      color: #fff;
+      text-shadow: 0 4px 10px rgba(0, 0, 0, 0.5);
+      pointer-events: none;
+      z-index: 50;
+      animation: popupFloat 1.2s ease-out forwards;
+    }
+
+    @keyframes popupFloat {
+      0% {
+        transform: translateY(0) scale(0.5);
+        opacity: 1;
+      }
+      60% {
+        transform: translateY(-120px) scale(1.5);
+        opacity: 1;
+      }
+      100% {
+        transform: translateY(-180px) scale(1);
+        opacity: 0;
+      }
+    }
+
+    /* Kazanan Ekranı */
+    .winner-overlay {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.85);
+      backdrop-filter: blur(20px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 150;
+      animation: fadeIn 0.5s ease;
+    }
+
+    .winner-overlay.show {
+      display: flex;
+    }
+
+    .winner-box {
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.98), rgba(255, 240, 250, 0.98));
+      padding: 60px 50px;
+      border-radius: 30px;
+      text-align: center;
+      box-shadow: 0 30px 80px rgba(0, 0, 0, 0.5);
+      max-width: 600px;
+      margin: 20px;
+      border: 4px solid rgba(255, 255, 255, 0.5);
+      animation: scaleIn 0.6s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+    }
+
+    .winner-emoji {
+      font-size: 120px;
+      margin-bottom: 20px;
+      animation: bounce 1s ease infinite;
+    }
+
+    @keyframes bounce {
+      0%, 100% {
+        transform: translateY(0);
+      }
+      50% {
+        transform: translateY(-20px);
+      }
+    }
+
+    .winner-title {
+      font-size: 56px;
+      font-weight: 900;
+      background: linear-gradient(135deg, #ff6ec7, #a855f7);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 20px;
+    }
+
+    .winner-scores {
+      font-size: 32px;
+      font-weight: 700;
+      color: #6b21a8;
+      margin: 30px 0;
+      line-height: 1.8;
+    }
+
+    .restart-btn {
+      background: linear-gradient(135deg, #ff6ec7, #a855f7);
+      color: white;
+      border: none;
+      padding: 20px 50px;
+      font-size: 26px;
+      font-weight: 800;
+      border-radius: 50px;
+      cursor: pointer;
+      box-shadow: 0 15px 40px rgba(168, 85, 247, 0.5);
+      transition: all 0.3s ease;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-top: 20px;
+    }
+
+    #gameRestartBtn {
+      padding: 12px 30px;
+      font-size: 18px;
+      width: 100%;
+    }
+
+    .restart-btn:hover {
+      transform: translateY(-5px) scale(1.05);
+      box-shadow: 0 20px 50px rgba(168, 85, 247, 0.7);
+    }
+
+    .restart-btn:active {
+      transform: translateY(-2px) scale(1.02);
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      .start-box {
+        padding: 30px 20px;
+        max-width: 90%;
+      }
+
+      .start-title {
+        font-size: 36px;
+      }
+
+      .start-subtitle {
+        font-size: 16px;
+        margin-bottom: 25px;
+      }
+
+      .start-btn {
+        font-size: 18px;
+        padding: 15px 30px;
+      }
+
+      .game-title {
+        font-size: 18px;
+        line-height: 1.2;
+      }
+
+      .game-header {
+        top: 10px;
+        left: 10px;
+        transform: none;
+        text-align: left;
+        max-width: 50%;
+      }
+
+      .score-display {
+        font-size: 14px;
+        padding: 6px 10px;
+        gap: 5px;
+      }
+
+      .timer-display {
+        font-size: 16px;
+        padding: 6px 10px;
+      }
+
+      .score-container {
+        top: 10px;
+        right: 10px;
+        gap: 6px;
+        max-width: 45%;
+      }
+
+      .start-controls {
+        font-size: 13px;
+        line-height: 1.8;
+      }
+
+      .winner-box {
+        padding: 40px 30px;
+        max-width: 90%;
+      }
+
+      .winner-emoji {
+        font-size: 70px;
+        margin-bottom: 15px;
+      }
+
+      .winner-title {
+        font-size: 36px;
+      }
+
+      .winner-scores {
+        font-size: 22px;
+        margin: 20px 0;
+      }
+
+      .restart-btn {
+        font-size: 18px;
+        padding: 15px 30px;
+      }
+
+      #gameRestartBtn {
+        padding: 10px 20px;
+        font-size: 14px;
+      }
+
+      .mobile-controls {
+        bottom: 15px;
+        padding: 0 10px;
+        justify-content: space-around;
+      }
+
+      .control-btn {
+        width: 55px;
+        height: 55px;
+        font-size: 20px;
+      }
+
+      .control-row {
+        gap: 10px;
+      }
+
+      .player-controls {
+        gap: 10px;
+      }
+
+      .player {
+        width: 50px;
+        height: 70px;
+      }
+
+      .player-avatar {
+        font-size: 45px !important;
+      }
+
+      .player-name {
+        font-size: 12px;
+        padding: 5px 10px;
+        bottom: -28px;
+      }
+
+      .ground {
+        height: 100px;
+      }
+
+      .heart-item {
+        font-size: 35px;
+      }
+
+      .score-popup {
+        font-size: 24px;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .start-title {
+        font-size: 28px;
+      }
+
+      .start-subtitle {
+        font-size: 14px;
+      }
+
+      .start-btn {
+        font-size: 16px;
+        padding: 12px 25px;
+      }
+
+      .game-title {
+        font-size: 14px;
+        line-height: 1.3;
+      }
+
+      .game-header {
+        max-width: 48%;
+      }
+
+      .score-display {
+        font-size: 12px;
+        padding: 5px 8px;
+        gap: 4px;
+      }
+
+      .timer-display {
+        font-size: 14px;
+        padding: 5px 8px;
+      }
+
+      .score-container {
+        max-width: 48%;
+        gap: 5px;
+      }
+
+      .winner-title {
+        font-size: 28px;
+      }
+
+      .winner-scores {
+        font-size: 18px;
+      }
+
+      .control-btn {
+        width: 50px;
+        height: 50px;
+        font-size: 18px;
+      }
+
+      .player {
+        width: 45px;
+        height: 65px;
+      }
+
+      .player-avatar {
+        font-size: 40px !important;
+      }
+
+      .player-name {
+        font-size: 11px;
+        padding: 4px 8px;
+      }
+
+      .mobile-controls {
+        bottom: 10px;
+      }
+
+      .ground {
+        height: 90px;
+      }
+    }
+
+    @media (orientation: landscape) and (max-height: 600px) {
+      .start-box {
+        padding: 20px 30px;
+        max-height: 90%;
+        overflow-y: auto;
+      }
+
+      .start-title {
+        font-size: 32px;
+        margin-bottom: 10px;
+      }
+
+      .start-subtitle {
+        font-size: 14px;
+        margin-bottom: 15px;
+      }
+
+      .start-btn {
+        padding: 10px 25px;
+        font-size: 16px;
+      }
+
+      .start-controls {
+        margin-top: 15px;
+        font-size: 12px;
+      }
+
+      .game-header {
+        top: 10px;
+      }
+
+      .game-title {
+        font-size: 24px;
+      }
+
+      .score-container {
+        top: 10px;
+        right: 10px;
+      }
+
+      .mobile-controls {
+        bottom: 15px;
+      }
+
+      .ground {
+        height: 80px;
+      }
+
+      .winner-box {
+        padding: 25px;
+        max-height: 90%;
+        overflow-y: auto;
+      }
+    }
+  </style>
+  <style>@view-transition { navigation: auto; }</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+  <script src="https://cdn.tailwindcss.com" type="text/javascript"></script>
+ </head>
+ <body>
+  <div class="game-wrapper" id="gameWrapper"><!-- Arka Plan Şekilleri -->
+   <div class="bg-shapes">
+    <div class="shape"></div>
+    <div class="shape"></div>
+    <div class="shape"></div>
+   </div><!-- Kazanan Ekranı -->
+   <div class="winner-overlay" id="winnerOverlay">
+    <div class="winner-box">
+     <div class="winner-emoji" id="winnerEmoji">
+      🏆
+     </div>
+     <h1 class="winner-title" id="winnerTitle">Kazanan!</h1>
+     <div class="winner-scores" id="winnerScores">
+      <div>
+       😊 Merve: 0
+      </div>
+      <div>
+       😄 Samed: 0
+      </div>
+     </div><button class="restart-btn" id="restartBtn">🔄 Yeniden Başla 🔄</button>
+    </div>
+   </div><!-- Başlangıç Ekranı -->
+   <div class="start-overlay" id="startOverlay">
+    <div class="start-box">
+     <h1 class="start-title" id="startTitle">💕 Merve &amp; Samed 💕</h1>
+     <p class="start-subtitle">Zıpla ve kalpleri topla!</p><button class="start-btn" id="startBtn">     Oyuna Başla 🎮</button>
+     <div class="start-controls">
+      <div>
+       <strong id="startPlayer1Name">Merve</strong>: A/D (Hareket) • W (Zıpla)
+      </div>
+      <div>
+       <strong id="startPlayer2Name">Samed</strong>: J/L (Hareket) • I (Zıpla)
+      </div>
+      <div style="margin-top: 10px;">
+       📱 Mobil: Ekran butonlarını kullanın!
+      </div>
+     </div>
+    </div>
+   </div><!-- Oyun İçeriği -->
+   <div class="game-content"><!-- Header -->
+    <div class="game-header">
+     <h1 class="game-title" id="gameTitle">💕 Merve &amp; Samed 💕</h1>
+    </div><!-- Skor ve Zamanlayıcı -->
+    <div class="score-container">
+     <div class="timer-display" id="timerDisplay">
+      ⏱️ 2:00
+     </div>
+     <div class="score-display player1-score" id="player1Score"><span>😊</span> <span id="p1ScoreValue">0</span>
+     </div>
+     <div class="score-display player2-score" id="player2Score"><span>😄</span> <span id="p2ScoreValue">0</span>
+     </div><button class="restart-btn" id="gameRestartBtn" style="display: none; margin-top: 15px;">🔄 Yeniden Başla</button>
+    </div><!-- Mobil Kontroller -->
+    <div class="mobile-controls" id="mobileControls"><!-- Oyuncu 1 Kontrolleri -->
+     <div class="player-controls player1-controls">
+      <div class="control-row">
+       <div class="control-btn" id="p1Jump">
+        ⬆️
+       </div>
+      </div>
+      <div class="control-row">
+       <div class="control-btn" id="p1Left">
+        ⬅️
+       </div>
+       <div class="control-btn" id="p1Right">
+        ➡️
+       </div>
+      </div>
+     </div><!-- Oyuncu 2 Kontrolleri -->
+     <div class="player-controls player2-controls">
+      <div class="control-row">
+       <div class="control-btn" id="p2Jump">
+        ⬆️
+       </div>
+      </div>
+      <div class="control-row">
+       <div class="control-btn" id="p2Left">
+        ⬅️
+       </div>
+       <div class="control-btn" id="p2Right">
+        ➡️
+       </div>
+      </div>
+     </div>
+    </div><!-- Zemin -->
+    <div class="ground"></div><!-- Oyuncular -->
+    <div class="player player1" id="player1">
+     <div class="player-avatar" style="font-size: 70px; line-height: 1;">
+      👧
+     </div>
+     <div class="player-name" id="player1Name">
+      Merve
+     </div>
+    </div>
+    <div class="player player2" id="player2">
+     <div class="player-avatar" style="font-size: 70px; line-height: 1;">
+      👦
+     </div>
+     <div class="player-name" id="player2Name">
+      Samed
+     </div>
+    </div>
+   </div>
+  </div>
+  <script>
+    const defaultConfig = {
+      background_color: "#667eea",
+      surface_color: "#ffffff",
+      text_color: "#a855f7",
+      primary_action_color: "#ff6ec7",
+      secondary_action_color: "#6366f1",
+      title_text: "💕 Merve & Samed 💕",
+      first_name: "Merve",
+      second_name: "Samed",
+      start_button_text: "🎮 Oyuna Başla 🎮",
+      font_family: "Poppins",
+      font_size: 16
+    };
+
+    let config = { ...defaultConfig };
+    let gameStarted = false;
+    let player1Score = 0;
+    let player2Score = 0;
+    let hearts = [];
+    let heartSpawnInterval;
+    let gameTimer;
+    let timeRemaining = 120; // 2 dakika = 120 saniye
+    const WIN_SCORE = 1000;
+    const GAME_DURATION = 120;
+
+    // Ses Efektleri - Web Audio API ile oluşturulmuş sesler
+    const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+    let audioInitialized = false;
+
+    function initAudio() {
+      if (!audioInitialized) {
+        audioContext.resume();
+        audioInitialized = true;
+      }
+    }
+
+    function playJumpSound() {
+      initAudio();
+      const oscillator = audioContext.createOscillator();
+      const gainNode = audioContext.createGain();
+      
+      oscillator.connect(gainNode);
+      gainNode.connect(audioContext.destination);
+      
+      oscillator.frequency.setValueAtTime(400, audioContext.currentTime);
+      oscillator.frequency.exponentialRampToValueAtTime(600, audioContext.currentTime + 0.1);
+      
+      gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+      gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.2);
+      
+      oscillator.start(audioContext.currentTime);
+      oscillator.stop(audioContext.currentTime + 0.2);
+    }
+
+    function playCollectSound() {
+      initAudio();
+      const oscillator = audioContext.createOscillator();
+      const gainNode = audioContext.createGain();
+      
+      oscillator.connect(gainNode);
+      gainNode.connect(audioContext.destination);
+      
+      oscillator.frequency.setValueAtTime(800, audioContext.currentTime);
+      oscillator.frequency.exponentialRampToValueAtTime(1200, audioContext.currentTime + 0.1);
+      
+      gainNode.gain.setValueAtTime(0.4, audioContext.currentTime);
+      gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.15);
+      
+      oscillator.start(audioContext.currentTime);
+      oscillator.stop(audioContext.currentTime + 0.15);
+    }
+
+    function playWinSound() {
+      initAudio();
+      const notes = [523.25, 659.25, 783.99, 1046.50]; // C, E, G, C
+      
+      notes.forEach((freq, index) => {
+        const oscillator = audioContext.createOscillator();
+        const gainNode = audioContext.createGain();
+        
+        oscillator.connect(gainNode);
+        gainNode.connect(audioContext.destination);
+        
+        const startTime = audioContext.currentTime + (index * 0.15);
+        oscillator.frequency.setValueAtTime(freq, startTime);
+        
+        gainNode.gain.setValueAtTime(0.3, startTime);
+        gainNode.gain.exponentialRampToValueAtTime(0.01, startTime + 0.3);
+        
+        oscillator.start(startTime);
+        oscillator.stop(startTime + 0.3);
+      });
+    }
+
+    function playStartSound() {
+      initAudio();
+      const oscillator = audioContext.createOscillator();
+      const gainNode = audioContext.createGain();
+      
+      oscillator.connect(gainNode);
+      gainNode.connect(audioContext.destination);
+      
+      oscillator.frequency.setValueAtTime(600, audioContext.currentTime);
+      oscillator.frequency.exponentialRampToValueAtTime(800, audioContext.currentTime + 0.2);
+      
+      gainNode.gain.setValueAtTime(0.4, audioContext.currentTime);
+      gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.3);
+      
+      oscillator.start(audioContext.currentTime);
+      oscillator.stop(audioContext.currentTime + 0.3);
+    }
+
+    const player1State = {
+      x: 200,
+      y: 0,
+      velocityY: 0,
+      jumping: false,
+      moving: false,
+      moveLeft: false,
+      moveRight: false
+    };
+
+    const player2State = {
+      x: 500,
+      y: 0,
+      velocityY: 0,
+      jumping: false,
+      moving: false,
+      moveLeft: false,
+      moveRight: false
+    };
+
+    const GRAVITY = 1.2;
+    const JUMP_FORCE = -25;
+    const MOVE_SPEED = 8;
+    const GROUND_LEVEL = 150;
+    const keys = {};
+
+    function updateUI() {
+      const wrapper = document.getElementById('gameWrapper');
+      const gameTitle = document.getElementById('gameTitle');
+      const startTitle = document.getElementById('startTitle');
+      const startBtn = document.getElementById('startBtn');
+      const player1Name = document.getElementById('player1Name');
+      const player2Name = document.getElementById('player2Name');
+      const startPlayer1Name = document.getElementById('startPlayer1Name');
+      const startPlayer2Name = document.getElementById('startPlayer2Name');
+
+      const bgColor = config.background_color || defaultConfig.background_color;
+      const surfaceColor = config.surface_color || defaultConfig.surface_color;
+      const textColor = config.text_color || defaultConfig.text_color;
+      const primaryColor = config.primary_action_color || defaultConfig.primary_action_color;
+      const customFont = config.font_family || defaultConfig.font_family;
+      const baseFontSize = config.font_size || defaultConfig.font_size;
+
+      wrapper.style.background = `linear-gradient(135deg, ${bgColor} 0%, ${adjustBrightness(bgColor, -20)} 50%, ${primaryColor} 100%)`;
+      wrapper.style.fontFamily = `${customFont}, Poppins, Segoe UI, sans-serif`;
+
+      gameTitle.textContent = config.title_text || defaultConfig.title_text;
+      startTitle.textContent = config.title_text || defaultConfig.title_text;
+      gameTitle.style.fontSize = `${baseFontSize * 3.25}px`;
+      startTitle.style.fontSize = `${baseFontSize * 4}px`;
+      gameTitle.style.fontFamily = `${customFont}, Poppins, sans-serif`;
+      startTitle.style.fontFamily = `${customFont}, Poppins, sans-serif`;
+
+      startBtn.textContent = config.start_button_text || defaultConfig.start_button_text;
+      startBtn.style.fontSize = `${baseFontSize * 1.625}px`;
+      startBtn.style.fontFamily = `${customFont}, Poppins, sans-serif`;
+      startBtn.style.background = `linear-gradient(135deg, ${primaryColor}, ${adjustBrightness(primaryColor, -20)})`;
+
+      player1Name.textContent = config.first_name || defaultConfig.first_name;
+      player2Name.textContent = config.second_name || defaultConfig.second_name;
+      startPlayer1Name.textContent = config.first_name || defaultConfig.first_name;
+      startPlayer2Name.textContent = config.second_name || defaultConfig.second_name;
+
+      player1Name.style.fontSize = `${baseFontSize * 1.125}px`;
+      player2Name.style.fontSize = `${baseFontSize * 1.125}px`;
+      player1Name.style.fontFamily = `${customFont}, Poppins, sans-serif`;
+      player2Name.style.fontFamily = `${customFont}, Poppins, sans-serif`;
+      player1Name.style.color = textColor;
+      player2Name.style.color = textColor;
+
+      const timerDisplay = document.getElementById('timerDisplay');
+      const player1ScoreEl = document.getElementById('player1Score');
+      const player2ScoreEl = document.getElementById('player2Score');
+
+      timerDisplay.style.fontSize = `${baseFontSize * 2}px`;
+      timerDisplay.style.fontFamily = `${customFont}, Poppins, sans-serif`;
+      timerDisplay.style.color = textColor;
+
+      player1ScoreEl.style.fontSize = `${baseFontSize * 1.75}px`;
+      player2ScoreEl.style.fontSize = `${baseFontSize * 1.75}px`;
+      player1ScoreEl.style.fontFamily = `${customFont}, Poppins, sans-serif`;
+      player2ScoreEl.style.fontFamily = `${customFont}, Poppins, sans-serif`;
+    }
+
+    function updateTimer() {
+      const minutes = Math.floor(timeRemaining / 60);
+      const seconds = timeRemaining % 60;
+      const timerDisplay = document.getElementById('timerDisplay');
+      timerDisplay.textContent = `⏱️ ${minutes}:${seconds.toString().padStart(2, '0')}`;
+
+      if (timeRemaining <= 30) {
+        timerDisplay.classList.add('warning');
+      } else {
+        timerDisplay.classList.remove('warning');
+      }
+
+      if (timeRemaining <= 0) {
+        endGame('time');
+      }
+    }
+
+    function updateScores() {
+      document.getElementById('p1ScoreValue').textContent = player1Score;
+      document.getElementById('p2ScoreValue').textContent = player2Score;
+
+      if (player1Score >= WIN_SCORE) {
+        endGame('player1');
+      } else if (player2Score >= WIN_SCORE) {
+        endGame('player2');
+      }
+    }
+
+    function endGame(reason) {
+      gameStarted = false;
+      clearInterval(heartSpawnInterval);
+      clearInterval(gameTimer);
+      playWinSound();
+
+      const winnerOverlay = document.getElementById('winnerOverlay');
+      const winnerEmoji = document.getElementById('winnerEmoji');
+      const winnerTitle = document.getElementById('winnerTitle');
+      const winnerScores = document.getElementById('winnerScores');
+
+      const player1Name = config.first_name || defaultConfig.first_name;
+      const player2Name = config.second_name || defaultConfig.second_name;
+
+      if (reason === 'player1') {
+        winnerEmoji.textContent = '  ';
+        winnerTitle.textContent = `${player1Name} Kazandı!`;
+      } else if (reason === 'player2') {
+        winnerEmoji.textContent = '🎉';
+        winnerTitle.textContent = `${player2Name} Kazandı!`;
+      } else {
+        winnerEmoji.textContent = '⏰';
+        if (player1Score > player2Score) {
+          winnerTitle.textContent = `${player1Name} Kazandı!`;
+        } else if (player2Score > player1Score) {
+          winnerTitle.textContent = `${player2Name} Kazandı!`;
+        } else {
+          winnerTitle.textContent = 'Berabere!';
+          winnerEmoji.textContent = '🤝';
+        }
+      }
+
+      winnerScores.innerHTML = `
+        <div>😊 ${player1Name}: ${player1Score}</div>
+        <div>😄 ${player2Name}: ${player2Score}</div>
+      `;
+
+      winnerOverlay.classList.add('show');
+    }
+
+    function resetGame() {
+      player1Score = 0;
+      player2Score = 0;
+      timeRemaining = GAME_DURATION;
+      hearts.forEach(heart => {
+        if (heart.element.parentElement) {
+          heart.element.remove();
+        }
+      });
+      hearts = [];
+
+      player1State.x = 200;
+      player1State.y = 0;
+      player1State.velocityY = 0;
+      player1State.jumping = false;
+      player1State.moving = false;
+      player1State.moveLeft = false;
+      player1State.moveRight = false;
+
+      player2State.x = 500;
+      player2State.y = 0;
+      player2State.velocityY = 0;
+      player2State.jumping = false;
+      player2State.moving = false;
+      player2State.moveLeft = false;
+      player2State.moveRight = false;
+
+      updateScores();
+      updateTimer();
+
+      document.getElementById('gameRestartBtn').style.display = 'none';
+      document.getElementById('winnerOverlay').classList.remove('show');
+      document.getElementById('startOverlay').classList.remove('hidden');
+    }
+
+    function adjustBrightness(color, percent) {
+      const num = parseInt(color.replace("#", ""), 16);
+      const amt = Math.round(2.55 * percent);
+      const R = Math.min(255, Math.max(0, (num >> 16) + amt));
+      const G = Math.min(255, Math.max(0, ((num >> 8) & 0x00FF) + amt));
+      const B = Math.min(255, Math.max(0, (num & 0x0000FF) + amt));
+      return "#" + ((1 << 24) + (R << 16) + (G << 8) + B).toString(16).slice(1);
+    }
+
+    // Başlat Butonu
+    document.getElementById('startBtn').addEventListener('click', () => {
+      playStartSound();
+      gameStarted = true;
+      document.getElementById('startOverlay').classList.add('hidden');
+      startGame();
+    });
+
+    // Yeniden Başlat Butonları
+    document.getElementById('restartBtn').addEventListener('click', () => {
+      playStartSound();
+      resetGame();
+    });
+
+    document.getElementById('gameRestartBtn').addEventListener('click', () => {
+      playStartSound();
+      resetGame();
+    });
+
+    // Klavye Kontrolleri
+    window.addEventListener('keydown', (e) => {
+      keys[e.key.toLowerCase()] = true;
+    });
+
+    window.addEventListener('keyup', (e) => {
+      keys[e.key.toLowerCase()] = false;
+    });
+
+    // Mobil Kontroller - Oyuncu 1
+    function setupTouchControls() {
+      const p1Left = document.getElementById('p1Left');
+      const p1Right = document.getElementById('p1Right');
+      const p1Jump = document.getElementById('p1Jump');
+      const p2Left = document.getElementById('p2Left');
+      const p2Right = document.getElementById('p2Right');
+      const p2Jump = document.getElementById('p2Jump');
+
+      // Oyuncu 1
+      p1Left.addEventListener('touchstart', (e) => {
+        e.preventDefault();
+        player1State.moveLeft = true;
+      });
+      p1Left.addEventListener('touchend', () => {
+        player1State.moveLeft = false;
+      });
+
+      p1Right.addEventListener('touchstart', (e) => {
+        e.preventDefault();
+        player1State.moveRight = true;
+      });
+      p1Right.addEventListener('touchend', () => {
+        player1State.moveRight = false;
+      });
+
+      p1Jump.addEventListener('touchstart', (e) => {
+        e.preventDefault();
+        if (!player1State.jumping && gameStarted) {
+          playJumpSound();
+          player1State.velocityY = JUMP_FORCE;
+          player1State.jumping = true;
+          document.getElementById('player1').classList.add('jumping');
+        }
+      });
+
+      // Oyuncu 2
+      p2Left.addEventListener('touchstart', (e) => {
+        e.preventDefault();
+        player2State.moveLeft = true;
+      });
+      p2Left.addEventListener('touchend', () => {
+        player2State.moveLeft = false;
+      });
+
+      p2Right.addEventListener('touchstart', (e) => {
+        e.preventDefault();
+        player2State.moveRight = true;
+      });
+      p2Right.addEventListener('touchend', () => {
+        player2State.moveRight = false;
+      });
+
+      p2Jump.addEventListener('touchstart', (e) => {
+        e.preventDefault();
+        if (!player2State.jumping && gameStarted) {
+          playJumpSound();
+          player2State.velocityY = JUMP_FORCE;
+          player2State.jumping = true;
+          document.getElementById('player2').classList.add('jumping');
+        }
+      });
+    }
+
+    setupTouchControls();
+
+    function updatePlayer(state, element, leftKey, rightKey, jumpKey) {
+      if (!gameStarted) return;
+
+      state.moving = false;
+
+      // Klavye kontrolü
+      if (keys[leftKey] || state.moveLeft) {
+        state.x -= MOVE_SPEED;
+        state.moving = true;
+      }
+      if (keys[rightKey] || state.moveRight) {
+        state.x += MOVE_SPEED;
+        state.moving = true;
+      }
+
+      if (keys[jumpKey] && !state.jumping) {
+        playJumpSound();
+        state.velocityY = JUMP_FORCE;
+        state.jumping = true;
+        element.classList.add('jumping');
+      }
+
+      state.velocityY += GRAVITY;
+      state.y += state.velocityY;
+
+      if (state.y >= 0) {
+        state.y = 0;
+        state.velocityY = 0;
+        state.jumping = false;
+        element.classList.remove('jumping');
+      }
+
+      const maxX = window.innerWidth - 100;
+      state.x = Math.max(0, Math.min(state.x, maxX));
+
+      const groundHeight = window.innerWidth <= 480 ? 90 : (window.innerWidth <= 768 ? 100 : 150);
+      element.style.left = `${state.x}px`;
+      element.style.bottom = `${groundHeight + state.y}px`;
+
+      if (state.moving) {
+        element.classList.add('moving');
+      } else {
+        element.classList.remove('moving');
+      }
+    }
+
+    function createHeart() {
+      const heart = document.createElement('div');
+      heart.className = 'heart-item';
+      heart.textContent = '💖';
+      
+      const x = Math.random() * (window.innerWidth - 100) + 50;
+      heart.style.left = `${x}px`;
+      heart.style.top = '-100px';
+
+      document.querySelector('.game-content').appendChild(heart);
+
+      const heartObj = {
+        element: heart,
+        x: x,
+        collected: false
+      };
+      hearts.push(heartObj);
+
+      setTimeout(() => {
+        if (heart.parentElement && !heartObj.collected) {
+          heart.remove();
+          hearts = hearts.filter(h => h !== heartObj);
+        }
+      }, 5500);
+    }
+
+    function checkCollisions() {
+      hearts.forEach(heart => {
+        if (heart.collected) return;
+
+        const heartRect = heart.element.getBoundingClientRect();
+        const player1El = document.getElementById('player1');
+        const player2El = document.getElementById('player2');
+        const player1Rect = player1El.getBoundingClientRect();
+        const player2Rect = player2El.getBoundingClientRect();
+
+        if (isColliding(heartRect, player1Rect)) {
+          collectHeart(heart, 'player1');
+        } else if (isColliding(heartRect, player2Rect)) {
+          collectHeart(heart, 'player2');
+        }
+      });
+    }
+
+    function isColliding(rect1, rect2) {
+      return !(rect1.right < rect2.left || 
+               rect1.left > rect2.right || 
+               rect1.bottom < rect2.top || 
+               rect1.top > rect2.bottom);
+    }
+
+    function collectHeart(heart, player) {
+      heart.collected = true;
+      playCollectSound();
+
+      if (player === 'player1') {
+        player1Score += 10;
+        const scoreEl = document.getElementById('player1Score');
+        scoreEl.classList.remove('animate');
+        setTimeout(() => scoreEl.classList.add('animate'), 10);
+      } else {
+        player2Score += 10;
+        const scoreEl = document.getElementById('player2Score');
+        scoreEl.classList.remove('animate');
+        setTimeout(() => scoreEl.classList.add('animate'), 10);
+      }
+
+      updateScores();
+
+      const rect = heart.element.getBoundingClientRect();
+      const x = rect.left + rect.width / 2;
+      const y = rect.top + rect.height / 2;
+
+      createParticles(x, y);
+      showScorePopup(x, y);
+
+      heart.element.classList.add('collected');
+      setTimeout(() => {
+        if (heart.element.parentElement) {
+          heart.element.remove();
+        }
+      }, 600);
+
+      hearts = hearts.filter(h => h !== heart);
+    }
+
+    function createParticles(x, y) {
+      const colors = ['#ff6ec7', '#a855f7', '#6366f1', '#fbbf24', '#ffffff'];
+      for (let i = 0; i < 16; i++) {
+        const particle = document.createElement('div');
+        particle.className = 'particle';
+        
+        const angle = (Math.PI * 2 * i) / 16;
+        const distance = 60 + Math.random() * 40;
+        const tx = Math.cos(angle) * distance;
+        const ty = Math.sin(angle) * distance;
+        
+        particle.style.left = `${x}px`;
+        particle.style.top = `${y}px`;
+        particle.style.background = colors[i % colors.length];
+        particle.style.setProperty('--tx', `${tx}px`);
+        particle.style.setProperty('--ty', `${ty}px`);
+        
+        document.querySelector('.game-wrapper').appendChild(particle);
+        setTimeout(() => particle.remove(), 1000);
+      }
+    }
+
+    function showScorePopup(x, y) {
+      const popup = document.createElement('div');
+      popup.className = 'score-popup';
+      popup.textContent = '💖 Seni Seviyorum ⭐';
+      popup.style.left = `${x}px`;
+      popup.style.top = `${y}px`;
+      
+      document.querySelector('.game-wrapper').appendChild(popup);
+      setTimeout(() => popup.remove(), 1200);
+    }
+
+    function gameLoop() {
+      const player1El = document.getElementById('player1');
+      const player2El = document.getElementById('player2');
+
+      updatePlayer(player1State, player1El, 'a', 'd', 'w');
+      updatePlayer(player2State, player2El, 'j', 'l', 'i');
+
+      checkCollisions();
+    }
+
+    function startGame() {
+      document.getElementById('gameRestartBtn').style.display = 'block';
+      
+      setInterval(gameLoop, 1000 / 60);
+
+      heartSpawnInterval = setInterval(() => {
+        createHeart();
+      }, 1200);
+
+      gameTimer = setInterval(() => {
+        timeRemaining--;
+        updateTimer();
+      }, 1000);
+    }
+
+    async function onConfigChange(newConfig) {
+      Object.assign(config, newConfig);
+      updateUI();
+    }
+
+    function mapToCapabilities(config) {
+      return {
+        recolorables: [
+          {
+            get: () => config.background_color || defaultConfig.background_color,
+            set: (value) => {
+              config.background_color = value;
+              window.elementSdk.setConfig({ background_color: value });
+            }
+          },
+          {
+            get: () => config.surface_color || defaultConfig.surface_color,
+            set: (value) => {
+              config.surface_color = value;
+              window.elementSdk.setConfig({ surface_color: value });
+            }
+          },
+          {
+            get: () => config.text_color || defaultConfig.text_color,
+            set: (value) => {
+              config.text_color = value;
+              window.elementSdk.setConfig({ text_color: value });
+            }
+          },
+          {
+            get: () => config.primary_action_color || defaultConfig.primary_action_color,
+            set: (value) => {
+              config.primary_action_color = value;
+              window.elementSdk.setConfig({ primary_action_color: value });
+            }
+          },
+          {
+            get: () => config.secondary_action_color || defaultConfig.secondary_action_color,
+            set: (value) => {
+              config.secondary_action_color = value;
+              window.elementSdk.setConfig({ secondary_action_color: value });
+            }
+          }
+        ],
+        borderables: [],
+        fontEditable: {
+          get: () => config.font_family || defaultConfig.font_family,
+          set: (value) => {
+            config.font_family = value;
+            window.elementSdk.setConfig({ font_family: value });
+          }
+        },
+        fontSizeable: {
+          get: () => config.font_size || defaultConfig.font_size,
+          set: (value) => {
+            config.font_size = value;
+            window.elementSdk.setConfig({ font_size: value });
+          }
+        }
+      };
+    }
+
+    function mapToEditPanelValues(config) {
+      return new Map([
+        ["title_text", config.title_text || defaultConfig.title_text],
+        ["first_name", config.first_name || defaultConfig.first_name],
+        ["second_name", config.second_name || defaultConfig.second_name],
+        ["start_button_text", config.start_button_text || defaultConfig.start_button_text]
+      ]);
+    }
+
+    if (window.elementSdk) {
+      window.elementSdk.init({
+        defaultConfig,
+        onConfigChange,
+        mapToCapabilities,
+        mapToEditPanelValues
+      });
+      
+      config = window.elementSdk.config;
+    }
+
+    updateUI();
+  </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9a493a813005d5ff',t:'MTc2NDE1ODQ1OS4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
